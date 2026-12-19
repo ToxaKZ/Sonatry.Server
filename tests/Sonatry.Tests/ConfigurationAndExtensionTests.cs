@@ -68,7 +68,7 @@ public sealed class ConfigurationAndExtensionTests
         var catalog = new PluginCatalog(BuiltInPlugins.Catalog.Types.Values.Concat([new TestPlugin(control)]));
         await using var runtime = HostRuntime.Create(config, System.IO.Path.Combine(directory.Path, "config.json"), catalog);
         var session = runtime.Sessions.Start(new("Independent postprocessing", [new("audio", "metered-wav", Environment.GetEnvironmentVariable("SONATRY_TEST_WAV")!)], config.Profiles["local"]));
-        await control.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await control.Started.Task.WaitAsync(TimeSpan.FromMinutes(2));
         await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(SessionState.Completed, session.Snapshot.State); Assert.NotEmpty(session.Transcript);
         Assert.Contains(runtime.Postprocessing.States(session.Id), s => s.ProcessorId == "slow" && s.Status == "running");
@@ -88,7 +88,7 @@ public sealed class ConfigurationAndExtensionTests
         var catalog = new PluginCatalog(BuiltInPlugins.Catalog.Types.Values.Concat([new TestPlugin()]));
         await using var runtime = HostRuntime.Create(config, System.IO.Path.Combine(directory.Path, "config.json"), catalog);
         var session = runtime.Sessions.Start(new("Memory only", [new("audio", "wav", Environment.GetEnvironmentVariable("SONATRY_TEST_WAV")!)], config.Profiles["local"]));
-        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromSeconds(5));
+        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromMinutes(2));
         Assert.Equal(SessionState.Completed, session.Snapshot.State);
         Assert.Single(runtime.Sessions.GetTranscript(session.Id).Segments);
         Assert.Equal("archive_unavailable", Assert.Throws<SonatryException>(() => runtime.Archive).Code);

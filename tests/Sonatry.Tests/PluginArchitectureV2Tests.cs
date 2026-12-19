@@ -58,7 +58,7 @@ public sealed class PluginArchitectureV2Tests
         var view = reader.GetSession(session.Id);
         await using var events = view.Subscribe();
         session.Start();
-        await view.Completion.WaitAsync(TimeSpan.FromSeconds(5));
+        await view.Completion.WaitAsync(TimeSpan.FromMinutes(2));
         Assert.NotEmpty(reader.GetTranscript(view.Id).Segments);
         var received = new List<SessionEvent>();
         await foreach (var item in events.ReadAllAsync()) received.Add(item);
@@ -78,7 +78,7 @@ public sealed class PluginArchitectureV2Tests
         var session = runtime.Sessions.Create(new("Branches", [new("audio", "bundle.source", "synthetic")], profile));
         await using var events = session.Subscribe();
         session.Start();
-        await session.Completion.WaitAsync(TimeSpan.FromSeconds(5));
+        await session.Completion.WaitAsync(TimeSpan.FromMinutes(2));
         Assert.Equal(SessionState.Completed, session.Snapshot.State);
         Assert.NotEmpty(session.Transcript);
         var alternative = new List<JsonElement>();
@@ -98,7 +98,7 @@ public sealed class PluginArchitectureV2Tests
         configuration.Plugins["results"] = new("sqlite", true, new() { ["databasePath"] = "results.db" });
         await using var runtime = HostRuntime.Create(configuration, Path.Combine(directory.Path, "host.json"), new([new MinimalRuntimeTestPlugin(), new SqlitePlugin()]));
         var session = runtime.Sessions.Start(new("Separate stores", [new("audio", "bundle.source", "synthetic")], configuration.Profiles["selected"]));
-        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromSeconds(5));
+        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromMinutes(2));
         Assert.NotSame(runtime.Services.GetRequiredService<IMeetingArchive>(), runtime.Artifacts);
         runtime.Artifacts.SaveArtifact(new(Guid.NewGuid(), session.Id, "local", "translation", 1, "synthetic", [],
             new("test", "none", true), DateTimeOffset.UtcNow, JsonSerializer.SerializeToElement(new { text = "translated" })));

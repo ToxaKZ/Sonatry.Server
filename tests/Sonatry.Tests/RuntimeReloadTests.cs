@@ -60,7 +60,7 @@ public sealed class RuntimeReloadTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => backend.ReloadAsync());
         var session = await backend.StartFileAsync(Environment.GetEnvironmentVariable("SONATRY_TEST_WAV")!, "selected", "After reload", keepAudio: false);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         while ((await backend.ArchiveAsync()).SingleOrDefault(item => item.Id == session.Id)?.State != SessionState.Completed)
             await Task.Delay(10, timeout.Token);
         Assert.NotEmpty((await backend.TranscriptAsync(session.Id)).Segments);

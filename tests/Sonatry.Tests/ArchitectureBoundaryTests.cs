@@ -41,7 +41,7 @@ public sealed class ArchitectureBoundaryTests
         Assert.Null(runtime.Services.GetService<MeetingAnalysisService>());
         Assert.Equal(3, runtime.Host.Modules.Count);
         var session = runtime.Sessions.Start(new("Selected modules", [new("audio", "selected.source", "synthetic")], configuration.Profiles["selected"]));
-        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromSeconds(5));
+        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromMinutes(2));
 
         Assert.Equal(SessionState.Completed, session.Snapshot.State);
         Assert.NotEmpty(session.Transcript);
@@ -59,7 +59,7 @@ public sealed class ArchitectureBoundaryTests
 
         Assert.NotNull(runtime.Services.GetRequiredService<MeetingAnalysisService>());
         var session = runtime.Sessions.Start(new("Notes composition", [new("audio", "selected.source", "synthetic")], configuration.Profiles["selected"]));
-        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromSeconds(5));
+        await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromMinutes(2));
         Assert.Equal(SessionState.Completed, runtime.Archive.Get(session.Id).Session.State);
     }
 

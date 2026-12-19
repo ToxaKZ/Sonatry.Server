@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Net.Host/Sonatry.Net.Host.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Api.Contracts/Sonatry.Api.Contracts.csproj" />
+  </ItemGroup>
+</Project>

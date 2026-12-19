@@ -1,0 +1,104 @@
+@inject ServerOperations Operations
+@inject WebAccess Access
+
+<h1>@(FileMode ? "Распознать WAV" : "Новая запись")</h1>
+@if (FileMode)
+{
+    <p class="muted">Загрузите WAV с этого компьютера. Файл будет храниться в управляемом каталоге сервера.</p>
+    <form class="card upload" method="post" action="/web/imports" enctype="multipart/form-data" data-enhance="false">
+        <AntiforgeryToken />
+        <label for="audio-file">WAV-файл</label>
+        <input id="audio-file" name="audio" type="file" accept=".wav,audio/wav" required />
+        <div class="actions"><button type="submit">Загрузить WAV</button></div>
+        <small>До 100 MiB. Формат источника: mono PCM16, 16 кГц.</small>
+    </form>
+    @if (ImportId.HasValue) { <p class="notice">Файл загружен. Выберите профиль и начните распознавание.</p> }
+}
+else
+{
+    <p class="muted">Источники и разрешения относятся к компьютеру сервера. Микрофон браузера здесь не используется.</p>
+}
+<section class="card">
+    <label for="meeting-title">Название встречи</label><input id="meeting-title" @bind="title" maxlength="256" />
+    <label for="meeting-profile">Профиль</label>
+    <select id="meeting-profile" @bind="profile">@foreach (var id in Capabilities.Profiles.Keys) { <option value="@id">@id</option> }</select>
+    @if (FileMode)
+    {
+        <label for="managed-import">Загруженный файл · Import ID</label><input id="managed-import" value="@ImportId" readonly />
+        <label class="check"><input type="checkbox" @bind="keepAudio" />Сохранить аудио вместе с встречей</label>
+    }
+    else
+    {
+        @foreach (var source in sources)
+        {
+            <div class="card">
+                <label class="check"><input type="checkbox" @bind="chosen[source.SourceId]" disabled="@(!source.Available)" />@source.DisplayName</label>
+                @if (source.Available)
+                {
+                    <label for="@("device-" + source.SourceId)">Устройство</label>
+                    <select id="@("device-" + source.SourceId)" @bind="devices[source.SourceId]">@foreach (var device in source.Devices) { <option value="@device.Id">@device.Name @(device.IsDefault ? "· по умолчанию" : "")</option> }</select>
+                    <small>Разрешение: @source.Permission.State</small>
+                }
+                else { <p class="muted">@source.UnavailableReason</p> }
+            </div>
+        }
+        @if (sources.Count == 0) { <p class="empty">Источники захвата не подключены. Включите Source-плагин в настройках.</p> }
+    }
+    <div class="actions">
+        <button class="primary" @onclick="StartAsync" disabled="@(busy || FileMode && !ImportId.HasValue)">@(busy ? "Запуск…" : FileMode ? "Распознать" : "Разрешить и начать")</button>
+    </div>
+    @if (error is not null) { <p class="error" role="alert">@error</p> }
+</section>
+
+@code {
+    [Parameter] public bool FileMode { get; set; }
+    [Parameter] public Guid? ImportId { get; set; }
+    [Parameter, EditorRequired] public HostCapabilities Capabilities { get; set; } = default!;
+    [Parameter] public EventCallback<SessionSnapshot> Started { get; set; }
+    private string title = "Новая встреча";
+    private string profile = "";
+    private bool keepAudio;
+    private bool busy;
+    private string? error;
+    private IReadOnlyList<AudioCaptureStatus> sources = [];
+    private readonly Dictionary<string, bool> chosen = [];
+    private readonly Dictionary<string, string> devices = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        profile = Capabilities.ActiveProfile;
+        if (FileMode) return;
+        try
+        {
+            sources = await Operations.Capture(await Access.ActorAsync(), CancellationToken.None);
+            foreach (var source in sources)
+            {
+                chosen[source.SourceId] = false;
+                devices[source.SourceId] = source.Devices.FirstOrDefault(device => device.IsDefault)?.Id ?? source.Devices.FirstOrDefault()?.Id ?? "";
+            }
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+
+    private async Task StartAsync()
+    {
+        busy = true; error = null;
+        try
+        {
+            var actor = await Access.ActorAsync();
+            SessionSnapshot session;
+            if (FileMode) session = Operations.CreateSession(actor, new(ImportId!.Value, Guid.NewGuid().ToString("N"), profile, title, keepAudio));
+            else
+            {
+                var selected = sources.Where(source => chosen.GetValueOrDefault(source.SourceId)).ToArray();
+                if (selected.Length == 0) throw new ArgumentException("Выберите хотя бы один источник.");
+                foreach (var source in selected) await Operations.RequestCapturePermission(actor, source.SourceId, CancellationToken.None);
+                var inputs = selected.Select((source, index) => new AudioCaptureSelection(source.SourceId, devices[source.SourceId], "track-" + (index + 1))).ToArray();
+                session = await Operations.StartCapture(actor, new(inputs, Guid.NewGuid().ToString("N"), profile, title), CancellationToken.None);
+            }
+            await Started.InvokeAsync(session);
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+        finally { busy = false; }
+    }
+}

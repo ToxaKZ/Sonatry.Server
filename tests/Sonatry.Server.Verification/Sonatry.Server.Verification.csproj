@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Composition/Sonatry.Composition.csproj" />
+    <PackageReference Include="ModelContextProtocol" />
+    <ProjectReference Include="../../apps/Sonatry.Mcp/Sonatry.Mcp.csproj" />
+    <ProjectReference Include="../../apps/Sonatry.Server/Sonatry.Server.csproj" />
+    <ProjectReference Include="../../src/Sonatry.Client/Sonatry.Client.csproj" />
+  </ItemGroup>
+</Project>

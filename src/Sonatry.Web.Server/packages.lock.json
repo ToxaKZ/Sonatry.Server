@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "sonatry.abstractions": {
+        "type": "Project"
+      },
+      "sonatry.api.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.application": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Core": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.configuration": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.core": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Net": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.net": {
+        "type": "Project"
+      },
+      "sonatry.net.host": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Api.Contracts": "[0.2.0-alpha.1, )",
+          "Sonatry.Application": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.presentation.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.server.runtime": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Api.Contracts": "[0.2.0-alpha.1, )",
+          "Sonatry.Net.Host": "[0.2.0-alpha.1, )"
+        }
+      }
+    }
+  }
+}

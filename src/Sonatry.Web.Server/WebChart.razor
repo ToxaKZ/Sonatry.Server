@@ -1,0 +1,33 @@
+@foreach (var series in Block.Series ?? [])
+{
+    var points = series.Points.Where(point => double.IsFinite(point.X) && double.IsFinite(point.Y)).Take(2000).ToArray();
+    <p class="muted">@series.Label</p>
+    @if (points.Length > 0)
+    {
+        var minimum = Block.Minimum ?? points.Min(point => point.Y);
+        var maximum = Block.Maximum ?? points.Max(point => point.Y);
+        var range = maximum > minimum ? maximum - minimum : 1;
+        var first = points[0].X;
+        var span = points[^1].X > first ? points[^1].X - first : 1;
+        <svg class="chart" viewBox="0 0 500 140" role="img" aria-label="@series.Label" preserveAspectRatio="none">
+            @if (Block.Kind is "histogram" or "bars" or "bar")
+            {
+                @for (var i = 0; i < points.Length; i++)
+                {
+                    var height = Math.Clamp((points[i].Y - minimum) / range, 0, 1) * 120;
+                    <rect x="@Number(i * 500d / points.Length)" y="@Number(130 - height)" width="@Number(Math.Max(.5, 500d / points.Length - 2))" height="@Number(height)" />
+                }
+            }
+            else
+            {
+                <polyline points="@string.Join(' ', points.Select(point => Number(5 + (point.X - first) / span * 490) + "," + Number(130 - Math.Clamp((point.Y - minimum) / range, 0, 1) * 120)))" />
+            }
+        </svg>
+        <small>@minimum.ToString("G4", CultureInfo.InvariantCulture) — @maximum.ToString("G4", CultureInfo.InvariantCulture)</small>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public PanelBlock Block { get; set; } = default!;
+    private static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Api.Contracts/Sonatry.Api.Contracts.csproj" /></ItemGroup>
+</Project>

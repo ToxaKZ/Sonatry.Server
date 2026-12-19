@@ -1,0 +1,27 @@
+@inject ServerOperations Operations
+@inject WebAccess Access
+
+<button @onclick="RefreshAsync">Обновить панели</button>
+@foreach (var panel in panels)
+{
+    <WebPanel Snapshot="panel" SessionId="SessionId" Refresh="RefreshAsync" @key="panel.Definition.Id" />
+}
+@if (panels.Count == 0) { <p class="empty">У включённых модулей нет панелей для этой встречи.</p> }
+@if (error is not null) { <p class="error" role="alert">@error</p> }
+
+@code {
+    [Parameter] public Guid SessionId { get; set; }
+    private IReadOnlyList<PanelSnapshot> panels = [];
+    private string? error;
+    protected override Task OnInitializedAsync() => RefreshAsync();
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            var actor = await Access.ActorAsync();
+            panels = await Operations.ReadPanels(actor, new("session", SessionId), CancellationToken.None);
+            error = null;
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+}

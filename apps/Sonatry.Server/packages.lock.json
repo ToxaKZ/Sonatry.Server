@@ -1,0 +1,351 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.AspNetCore.App.Internal.Assets": {
+        "type": "Direct",
+        "requested": "[10.0.14, )",
+        "resolved": "10.0.14",
+        "contentHash": "T1IOYbID1msKjQEh684HebnN+Xnq/pocMXDukOMZtzzPTf9c4/30+/JndM/1txrqwuSYqWvLiAQWzu4U93cshw=="
+      },
+      "Microsoft.Extensions.AI.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.11.0",
+        "contentHash": "h4DX/TdJU4fk1GGaf19n6Kujkj6VXbGeL4UEOsQ8+ZJC5fVApPauokCtvBP684BYbczUYZQNfo1mbmyHG4WVSg=="
+      },
+      "Microsoft.OpenApi": {
+        "type": "Transitive",
+        "resolved": "2.13.0",
+        "contentHash": "wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ=="
+      },
+      "ModelContextProtocol.Core": {
+        "type": "Transitive",
+        "resolved": "2.4.0",
+        "contentHash": "q98pZMlcxhsh0LpGXcT2ow7sGNveCPhDlJT3zJ7Cz5nNyPmPkm8P57dUIUpzv1w6qWbdSZcR/Z+RbZtNYjEmXQ==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.11.0"
+        }
+      },
+      "org.k2fsa.sherpa.onnx.runtime.android-arm64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "pEHXRQpkaHmya03Uw/fpsq53urHr1jRaobXeUx6qvMWQF6PZAo9zSoeNKGYhOXE72YcO59n8Qa969yyvtxJ+aQ=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.android-x64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "e1lTRLo0718SmfMFgRAanE7P39AguarOjSf6Y6WJxkOMrEl/Kh0svRGEH683XwqpbYWFwIbgYmJ6fDHOx993sg=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.linux-arm64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "Gz2709IJekV6M5Yqd1K2Qvy2ubOXSa+6J9sndFetzkRsHT8mAADUG0PmoZCcgLLsNqkofuTkFwZ+5c1xE//3Iw=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.linux-x64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "vrw/PsKb5vKcmLXXrZTGOacVd67Cm/YxdPCmuq3/FvwUjLmB+c4qIgVat/ukFfI+E5Ve/C2L8SScLhEwkOCblA=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "6DvfnIUxNEHJLG/hwB6tny4cx+tHaN+8l+ZBGUKx5EySzS4ZntCyJSEPq3/ZFUg/CTm2Z4uq4G5Z3Fqy4Hk91A=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.osx-x64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "JZrWsW/0kzzD9JWQ8Km0n9P6KA1dgukvYIRPxVhApxF4r9/kTESTQaI650Jx2r8Bk/TakHvAa5MDRLYlBi2etA=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.win-arm64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "zOx6PHAW0L7zYrv+fBar+M9cvyJCPsSIZHwprsfPQ53sm/QvHQOepuymFa7afm3gidmte/eDkdz0qIK7HeA5LA=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.win-x64": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "oJ4+JBSOqNnd8RYJrmM8gvwpvjm4F9cYmtFkNKHoe8i0dT+HoOSKj65VEPdFJ/PifhZMXm0FhHDjSquy7+j6zw=="
+      },
+      "org.k2fsa.sherpa.onnx.runtime.win-x86": {
+        "type": "Transitive",
+        "resolved": "2.0.3",
+        "contentHash": "u5Tf2GP1PPdsb57X45Stp/ZBV82JC1G7iuxH3PWtX/iv4qhgLY6yDujlrOcxXDh6JjkvuPCT7cTBCTXeTvwzXw=="
+      },
+      "sonatry.abstractions": {
+        "type": "Project"
+      },
+      "sonatry.analysis.meetings": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.api.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.application": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Core": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.asr.nemostreaming": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "org.k2fsa.sherpa.onnx": "[2.0.3, )"
+        }
+      },
+      "sonatry.asr.parakeet": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "org.k2fsa.sherpa.onnx": "[2.0.3, )"
+        }
+      },
+      "sonatry.asr.qwen3": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "org.k2fsa.sherpa.onnx": "[2.0.3, )"
+        }
+      },
+      "sonatry.asr.whisper": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.asr.whispertransformers": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.audio.macos": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.audio.meter": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.audio.segmentation": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.audio.silero": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "org.k2fsa.sherpa.onnx": "[2.0.3, )"
+        }
+      },
+      "sonatry.audio.wav": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.automation": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Notes": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.composition": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Analysis.Meetings": "[0.2.0-alpha.1, )",
+          "Sonatry.Asr.NemoStreaming": "[0.2.0-alpha.1, )",
+          "Sonatry.Asr.Parakeet": "[0.2.0-alpha.1, )",
+          "Sonatry.Asr.Qwen3": "[0.2.0-alpha.1, )",
+          "Sonatry.Asr.Whisper": "[0.2.0-alpha.1, )",
+          "Sonatry.Asr.WhisperTransformers": "[0.2.0-alpha.1, )",
+          "Sonatry.Audio.MacOS": "[0.2.0-alpha.1, )",
+          "Sonatry.Audio.Meter": "[0.2.0-alpha.1, )",
+          "Sonatry.Audio.Segmentation": "[0.2.0-alpha.1, )",
+          "Sonatry.Audio.Silero": "[0.2.0-alpha.1, )",
+          "Sonatry.Audio.Wav": "[0.2.0-alpha.1, )",
+          "Sonatry.Automation": "[0.2.0-alpha.1, )",
+          "Sonatry.Net.Host": "[0.2.0-alpha.1, )",
+          "Sonatry.Notes": "[0.2.0-alpha.1, )",
+          "Sonatry.Providers.OpenAI": "[0.2.0-alpha.1, )",
+          "Sonatry.Providers.OpenAICompatible": "[0.2.0-alpha.1, )",
+          "Sonatry.Storage.Sqlite": "[0.2.0-alpha.1, )",
+          "Sonatry.Text.Llm": "[0.2.0-alpha.1, )",
+          "Sonatry.Text.Rules": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.configuration": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.core": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Net": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.data.net": {
+        "type": "Project"
+      },
+      "sonatry.http.server": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
+          "Sonatry.Server.Runtime": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.mcp.server": {
+        "type": "Project",
+        "dependencies": {
+          "ModelContextProtocol.AspNetCore": "[2.4.0, )",
+          "Sonatry.Server.Runtime": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.net": {
+        "type": "Project"
+      },
+      "sonatry.net.host": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Api.Contracts": "[0.2.0-alpha.1, )",
+          "Sonatry.Application": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.notes": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.presentation.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.providers.openai": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.providers.openaicompatible": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.server.runtime": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Api.Contracts": "[0.2.0-alpha.1, )",
+          "Sonatry.Net.Host": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.storage.sqlite": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Data.Net": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.text.llm": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )",
+          "Sonatry.Presentation.Abstractions": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.text.rules": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Abstractions": "[0.2.0-alpha.1, )",
+          "Sonatry.Configuration": "[0.2.0-alpha.1, )"
+        }
+      },
+      "sonatry.web.server": {
+        "type": "Project",
+        "dependencies": {
+          "Sonatry.Server.Runtime": "[0.2.0-alpha.1, )"
+        }
+      },
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.15, )",
+        "resolved": "10.0.15",
+        "contentHash": "pptFDPMWyPDDtt68s/HsvLYeHJ0WQtntjyve6ztp/5MrLOEzdZvafYIyWSeErtexIGaB8XGYCnnUK8T/Vn4MwQ==",
+        "dependencies": {
+          "Microsoft.OpenApi": "[2.13.0, 3.0.0)"
+        }
+      },
+      "ModelContextProtocol": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.0, )",
+        "resolved": "2.4.0",
+        "contentHash": "3oMhK5W0G3H8+1SbMosV7meE6sKQfmzLKSNtjQ3dGZ+IJU5RomKTs/bKWHFyOJQNMWk//+iClQJfcMpHnwCFsg==",
+        "dependencies": {
+          "ModelContextProtocol.Core": "[2.4.0]"
+        }
+      },
+      "ModelContextProtocol.AspNetCore": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.0, )",
+        "resolved": "2.4.0",
+        "contentHash": "qo04FrgNKc5obyjzqd8CTu1vofrxcbKnOFVzxQ1+b3G9SBluwRMT31NZTztegJ1QDri4Z/3jUe8UqaIc+2xmCw==",
+        "dependencies": {
+          "ModelContextProtocol": "[2.4.0]"
+        }
+      },
+      "org.k2fsa.sherpa.onnx": {
+        "type": "CentralTransitive",
+        "requested": "[2.0.3, )",
+        "resolved": "2.0.3",
+        "contentHash": "nk2Ti6+UTqWC6dfq6IFapxRxjAKK7CVHDsuQlKK4+XNiIH7UafFFLumQ/3fnQL1ZpT1rEtRVrP/Um08WmJ4dpw==",
+        "dependencies": {
+          "org.k2fsa.sherpa.onnx.runtime.android-arm64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.android-x64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.linux-arm64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.linux-x64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.osx-arm64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.osx-x64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.win-arm64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.win-x64": "2.0.3",
+          "org.k2fsa.sherpa.onnx.runtime.win-x86": "2.0.3"
+        }
+      }
+    }
+  }
+}

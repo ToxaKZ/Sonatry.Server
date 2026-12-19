@@ -1,0 +1,104 @@
+@inherits WebSettingsBase
+
+@if (Snapshot is not null)
+{
+    <p class="muted">У каждого плагина может быть несколько экземпляров. Формы и подсказки предоставляет сам плагин.</p>
+    <div class="columns">
+        <section class="card">
+            @foreach (var item in Snapshot.Configuration.Plugins)
+            {
+                <button class="list-button @(selected == item.Key ? "active" : "")" @onclick="() => Select(item.Key)">@item.Key <small>@(item.Value.Enabled ? "Включён" : "Отключён") · @item.Value.Type</small></button>
+            }
+        </section>
+        <section class="card">
+            @if (selected is not null && Snapshot.Configuration.Plugins.TryGetValue(selected, out var instance))
+            {
+                var definition = Snapshot.PluginTypes.FirstOrDefault(type => type.Type == instance.Type);
+                <h2>@selected</h2>
+                <p class="muted">@(definition?.Description ?? "Тип плагина недоступен. Настройки сохранены.")</p>
+                <label class="check"><input type="checkbox" @bind="enabled" />Включён</label>
+                @foreach (var parameter in definition?.Parameters ?? [])
+                {
+                    var id = "plugin-" + parameter.Key;
+                    var choices = Choices(parameter);
+                    <label for="@id">@parameter.Description</label>
+                    @if (parameter.Kind == "boolean")
+                    {
+                        <label class="check"><input id="@id" type="checkbox" checked="@(values[parameter.Key] == "true")" @onchange="e => values[parameter.Key] = ((bool)e.Value!).ToString().ToLowerInvariant()" />Включено</label>
+                    }
+                    else if (choices is not null)
+                    {
+                        <select id="@id" @bind="values[parameter.Key]">@foreach (var choice in choices) { <option value="@choice">@(choice.Length == 0 ? "Не выбран" : choice)</option> }</select>
+                    }
+                    else { <input id="@id" @bind="values[parameter.Key]" spellcheck="false" /> }
+                    @if (parameter.Help is not null) { <small>@parameter.Help</small> }
+                    @if (parameter.Minimum is not null || parameter.Maximum is not null) { <small> Допустимо: @parameter.Minimum — @parameter.Maximum</small> }
+                }
+                <div class="actions"><button class="primary" @onclick="SavePluginAsync" disabled="@Busy">Сохранить</button><button @onclick="ApplyAsync" disabled="@(Busy || !Snapshot.PendingReload)">Применить</button></div>
+                <details><summary>Удалить экземпляр</summary><label class="check"><input type="checkbox" @bind="confirmRemove" />Удалить «@selected»</label><button class="danger" @onclick="RemoveAsync" disabled="@(!confirmRemove || Busy)">Удалить</button></details>
+            }
+            else { <p class="empty">Выберите экземпляр плагина.</p> }
+        </section>
+    </div>
+    <section class="card">
+        <h2>Добавить экземпляр</h2>
+        <div class="form-grid">
+            <div><label for="new-plugin-id">Имя экземпляра</label><input id="new-plugin-id" @bind="newId" @bind:event="oninput" /></div>
+            <div><label for="new-plugin-type">Тип плагина</label><select id="new-plugin-type" @bind="newType"><option value="">Выберите тип</option>@foreach (var type in Snapshot.PluginTypes.Where(type => type.Roles.Contains("host", StringComparer.Ordinal))) { <option value="@type.Type">@type.Type · @type.Description</option> }</select></div>
+        </div>
+        <div class="actions"><button @onclick="AddAsync" disabled="@(Busy || newType.Length == 0 || newId.Length == 0)">Добавить</button></div>
+    </section>
+    @if (Snapshot.PluginIssues.Count > 0) { <div class="error">@string.Join("\n", Snapshot.PluginIssues)</div> }
+}
+@if (Error is not null) { <p class="error" role="alert">@Error</p> }
+@if (Notice is not null) { <p class="notice" role="status">@Notice</p> }
+
+@code {
+    private string? selected;
+    private bool enabled;
+    private Dictionary<string, string> values = [];
+    private string newId = "";
+    private string newType = "";
+    private bool confirmRemove;
+
+    private void Select(string id)
+    {
+        selected = id; confirmRemove = false;
+        var instance = Snapshot!.Configuration.Plugins[id]; enabled = instance.Enabled;
+        values = new(instance.Settings);
+        foreach (var parameter in Snapshot.PluginTypes.FirstOrDefault(type => type.Type == instance.Type)?.Parameters ?? [])
+            values.TryAdd(parameter.Key, parameter.Default);
+    }
+
+    private IReadOnlyList<string>? Choices(PluginParameter parameter)
+    {
+        if (parameter.Choices is not null) return parameter.Choices;
+        if (parameter.Kind.StartsWith("plugin:", StringComparison.Ordinal))
+        {
+            var types = Snapshot!.PluginTypes.Where(type => type.ProvidesCapability(parameter.Kind[7..])).Select(type => type.Type).ToHashSet();
+            return new[] { values[parameter.Key] }.Concat(Snapshot.Configuration.Plugins.Where(item => item.Value.Enabled && types.Contains(item.Value.Type)).Select(item => item.Key)).Distinct().ToArray();
+        }
+        return null;
+    }
+
+    private async Task SavePluginAsync()
+    {
+        if (selected is null || Snapshot is null) return;
+        var copy = ConfigurationStore.Snapshot(Snapshot.Configuration);
+        copy.Plugins[selected] = copy.Plugins[selected] with { Enabled = enabled, Settings = new(values) };
+        await SaveAsync(copy);
+    }
+
+    private async Task AddAsync()
+    {
+        await RunAsync(actor => { Operations.MutateConfiguration(actor, new("addPlugin", newId, Type: newType)); return Task.CompletedTask; });
+        if (Snapshot?.Configuration.Plugins.ContainsKey(newId) == true) { Select(newId); newId = ""; }
+    }
+
+    private async Task RemoveAsync()
+    {
+        await RunAsync(actor => { Operations.MutateConfiguration(actor, new("removePlugin", selected)); return Task.CompletedTask; });
+        if (Snapshot?.Configuration.Plugins.ContainsKey(selected ?? "") != true) { selected = null; values.Clear(); }
+        confirmRemove = false;
+    }
+}

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Application/Sonatry.Application.csproj" /></ItemGroup>
+</Project>

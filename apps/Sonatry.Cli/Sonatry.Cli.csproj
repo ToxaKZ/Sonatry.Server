@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Composition/Sonatry.Composition.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Application/Sonatry.Application.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Audio.Wav/Sonatry.Audio.Wav.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Asr.Whisper/Sonatry.Asr.Whisper.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Storage.Sqlite/Sonatry.Storage.Sqlite.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Audio.Segmentation/Sonatry.Audio.Segmentation.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Analysis.Meetings/Sonatry.Analysis.Meetings.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Providers.OpenAICompatible/Sonatry.Providers.OpenAICompatible.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Net.Host/Sonatry.Net.Host.csproj" />
+    <ProjectReference Include="../../src/Sonatry.Client/Sonatry.Client.csproj" />
+  </ItemGroup>
+</Project>

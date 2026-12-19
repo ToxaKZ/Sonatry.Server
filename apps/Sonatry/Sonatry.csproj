@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Composition/Sonatry.Composition.csproj" />
+    <ProjectReference Include="../Sonatry.Cli/Sonatry.Cli.csproj" />
+    <ProjectReference Include="../Sonatry.Tui/Sonatry.Tui.csproj" />
+  </ItemGroup>
+</Project>

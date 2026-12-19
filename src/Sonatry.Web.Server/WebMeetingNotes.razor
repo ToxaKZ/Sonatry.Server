@@ -1,0 +1,70 @@
+@inject ServerOperations Operations
+@inject WebAccess Access
+
+<section class="card">
+    <h2>Заметки</h2><textarea @bind="notes" aria-label="Заметки встречи" style="min-height:160px"></textarea>
+    <div class="actions"><button @onclick="SaveNotesAsync" disabled="@(!canControl)">Сохранить заметки</button><button @onclick="LoadNotesAsync">Обновить заметки</button><button @onclick="AnalyzeAsync" disabled="@(!canControl)">Проанализировать встречу</button><button @onclick="RefreshAsync">Обновить итог</button></div>
+    <small>Анализ использует выбранный в настройках модуль и его провайдера.</small>
+</section>
+@if (content is not null)
+{
+    <section class="card"><h2>Итог встречи</h2>@if (stale) { <p class="notice">Итог относится к предыдущей версии встречи. Проверьте перед использованием.</p> }<p style="white-space:pre-wrap">@content.Summary</p>
+        <h3>Решения</h3>@foreach (var item in content.Decisions) { <p>@item.Text</p> }
+        <h3>Предложения задач</h3>@foreach (var item in content.Tasks) { <p>@item.Text</p> }
+        <h3>Открытые вопросы</h3>@foreach (var item in content.OpenQuestions) { <p>@item.Text</p> }
+        <h3>Follow-up</h3><p style="white-space:pre-wrap">@content.FollowUp</p>
+        <p class="muted">Проверка исходных реплик, принятие задач, правка обязательств и итогов доступны в «Все операции».</p>
+    </section>
+}
+else { <p class="muted">Итог ещё не подготовлен.</p> }
+@if (notice is not null) { <p class="notice">@notice</p> }
+@if (error is not null) { <p class="error" role="alert">@error</p> }
+
+@code {
+    [Parameter] public Guid SessionId { get; set; }
+    private string notes = "";
+    private int notesRevision;
+    private MeetingAnalysisContent? content;
+    private bool stale;
+    private string? notice;
+    private string? error;
+    private bool canControl;
+    protected override async Task OnInitializedAsync()
+    {
+        try { var actor = await Access.ActorAsync(); canControl = actor.Permissions.Contains("control"); await LoadNotesAsync(); await RefreshAsync(); }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            var result = Operations.Analysis(await Access.ActorAsync(), SessionId);
+            content = result.Artifact.Content.Deserialize<MeetingAnalysisContent>(); stale = result.IsStale; error = null;
+        }
+        catch (SonatryException exception) when (exception.Code == "not_found") { content = null; }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+    private async Task SaveNotesAsync()
+    {
+        try { notesRevision = Operations.SetNotes(await Access.ActorAsync(), SessionId, notes, notesRevision).Revision; notice = "Заметки сохранены."; error = null; }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+    private async Task LoadNotesAsync()
+    {
+        try
+        {
+            var snapshot = Operations.NotesSnapshot(await Access.ActorAsync(), SessionId);
+            notes = snapshot.Text; notesRevision = snapshot.Revision; error = null;
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+    private async Task AnalyzeAsync()
+    {
+        try
+        {
+            var job = Operations.StartAnalysis(await Access.ActorAsync(), new(SessionId, Guid.NewGuid().ToString("N"), []));
+            notice = "Задание создано: " + job.Id + ". Состояние доступно в разделе «Задания»."; error = null;
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+}

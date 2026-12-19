@@ -1,0 +1,33 @@
+@inherits WebSettingsBase
+
+@if (Snapshot is not null)
+{
+    <section class="card"><h2>Общие настройки</h2>
+        @foreach (var key in values.Keys.ToArray())
+        {
+            <label for="@("host-" + key)">@Labels[key]</label><input id="@("host-" + key)" @bind="values[key]" />
+        }
+        <div class="actions"><button class="primary" @onclick="SaveHostAsync" disabled="@Busy">Сохранить</button><button @onclick="ApplyAsync" disabled="@(Busy || !Snapshot.PendingReload)">Применить</button></div>
+    </section>
+}
+@if (Error is not null) { <p class="error" role="alert">@Error</p> }
+@if (Notice is not null) { <p class="notice">@Notice</p> }
+
+@code {
+    private static readonly Dictionary<string, string> Labels = new() { ["activeProfile"] = "Профиль по умолчанию", ["archiveId"] = "Хранилище", ["artifactStoreId"] = "Хранилище результатов", ["analysisId"] = "Анализ встречи", ["fileSourceId"] = "Источник WAV", ["scopeId"] = "Рабочая область" };
+    private Dictionary<string, string> values = [];
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        if (Snapshot is not null)
+        {
+            var c = Snapshot.Configuration;
+            values = new() { ["activeProfile"] = c.ActiveProfile, ["archiveId"] = c.ArchiveId, ["artifactStoreId"] = c.SelectedArtifactStoreId, ["analysisId"] = c.AnalysisId, ["fileSourceId"] = c.FileSourceId, ["scopeId"] = c.ScopeId };
+        }
+    }
+    private Task SaveHostAsync()
+    {
+        var c = Snapshot!.Configuration with { ActiveProfile = values["activeProfile"], ArchiveId = values["archiveId"], ArtifactStoreId = values["artifactStoreId"], AnalysisId = values["analysisId"], FileSourceId = values["fileSourceId"], ScopeId = values["scopeId"] };
+        return SaveAsync(c);
+    }
+}

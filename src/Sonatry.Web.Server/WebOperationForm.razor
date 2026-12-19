@@ -1,0 +1,159 @@
+@using System.Text.Json.Nodes
+@using Sonatry.Application
+@inject ServerOperationCatalog Catalog
+@inject WebAccess Access
+
+<section class="card">
+    <div class="eyebrow">@Definition.Category · @Definition.Id · v@(Definition.Version)</div>
+    <h2>@Definition.Title</h2>
+    <p class="muted">@Definition.Description</p>
+    @if (Definition.LongRunning) { <p class="muted">Длительная операция вернёт задание или состояние обработки.</p> }
+    <form @onsubmit="InvokeAsync" @onsubmit:preventDefault>
+        <label class="check"><input type="checkbox" @bind="rawInput" disabled="@requiresJson" />Ввод JSON целиком</label>
+        @if (rawInput)
+        {
+            <label for="operation-json">Входные данные JSON</label>
+            @if (Definition.SensitiveInput) { <input id="operation-json" type="password" autocomplete="off" @bind="rawJson" /> }
+            else { <textarea id="operation-json" @bind="rawJson" spellcheck="false" style="min-height:180px"></textarea> }
+        }
+        else
+        {
+        <div class="form-grid">
+            @foreach (var field in fields)
+            {
+                var id = "operation-" + field.Name;
+                <div class="form-field @(field.Kind is "object" or "array" ? "full" : "")">
+                    <label for="@id">@field.Title @(field.Required ? "*" : "")</label>
+                    @if (Definition.SensitiveInput)
+                    {
+                        <input id="@id" type="password" autocomplete="off" @bind="field.Value" />
+                        @if (field.Kind is "object" or "array") { <small>Введите JSON. Значение скрыто.</small> }
+                    }
+                    else if (field.Kind == "boolean")
+                    {
+                        <label class="check"><input id="@id" type="checkbox" @bind="field.Checked" />Включено</label>
+                    }
+                    else if (field.Choices.Length > 0)
+                    {
+                        <select id="@id" @bind="field.Value"><option value="">Выберите значение</option>@foreach (var choice in field.Choices) { <option value="@choice">@choice</option> }</select>
+                    }
+                    else if (field.Kind is "object" or "array")
+                    {
+                        <textarea id="@id" @bind="field.Value" spellcheck="false" placeholder="@(field.Kind == "array" ? "[]" : "{}")"></textarea>
+                        <small>Структура JSON</small>
+                    }
+                    else
+                    {
+                        <input id="@id" type="text" @bind="field.Value" />
+                    }
+                    @if (field.Description.Length > 0) { <small>@field.Description</small> }
+                </div>
+            }
+        </div>
+        }
+        @if (Definition.RequiresConfirmation)
+        {
+            <label class="check"><input type="checkbox" @bind="confirmed" />Подтверждаю выполнение «@Definition.Title»</label>
+        }
+        <div class="actions"><button class="primary" type="submit" disabled="@(busy || Definition.RequiresConfirmation && !confirmed)">@(busy ? "Выполняется…" : "Выполнить")</button></div>
+    </form>
+    @if (error is not null) { <p class="error" role="alert">@error</p> }
+    @if (result is { } output)
+    {
+        @if (Definition.SensitiveInput) { <p class="notice">Операция выполнена. Результат скрыт для защиты секретных данных.</p> }
+        else
+        {
+            <h3>Результат</h3>
+            @if (DownloadId(output) is { } downloadId) { <p><a href="@("/web/downloads/" + downloadId)" download>Скачать файл</a></p> }
+            <pre>@JsonSerializer.Serialize(output, json)</pre>
+        }
+    }
+    <details><summary class="muted">Схема входных данных</summary><pre>@JsonSerializer.Serialize(Definition.InputSchema, json)</pre></details>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OperationDefinition Definition { get; set; } = default!;
+    [Parameter] public Guid? SessionId { get; set; }
+    [Parameter] public EventCallback<JsonElement> Completed { get; set; }
+    private static readonly JsonSerializerOptions json = new(OperationJson.Options) { WriteIndented = true };
+    private IReadOnlyList<WebSchemaField> fields = [];
+    private string? definitionId;
+    private bool confirmed;
+    private bool busy;
+    private string? error;
+    private JsonElement? result;
+    private bool rawInput;
+    private bool requiresJson;
+    private string rawJson = "{}";
+
+    protected override void OnParametersSet()
+    {
+        if (definitionId == Definition.Id) return;
+        definitionId = Definition.Id;
+        var schema = WebSchemaField.Resolve(Definition.InputSchema, Definition.InputSchema);
+        JsonElement? initial = SessionId.HasValue && schema.ValueKind == JsonValueKind.Object &&
+            schema.TryGetProperty("properties", out var properties) && properties.TryGetProperty("sessionId", out _)
+            ? JsonSerializer.SerializeToElement(new { sessionId = SessionId.Value }) : null;
+        fields = WebSchemaField.Create(Definition.InputSchema, initial);
+        if (fields.FirstOrDefault(field => field.Name == "idempotencyKey") is { Value.Length: 0 } requestKey)
+            requestKey.Value = Guid.NewGuid().ToString("N");
+        requiresJson = WebSchemaField.NeedsJsonInput(Definition.InputSchema);
+        rawInput = requiresJson;
+        var kind = schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("type", out var rootType) && rootType.ValueKind == JsonValueKind.String ? rootType.GetString() : null;
+        rawJson = initial?.GetRawText() ?? kind switch { "string" => "\"\"", "integer" or "number" => "0", "boolean" => "false", "array" => "[]", "object" => "{}", _ => "null" };
+        if (!requiresJson && fields.FirstOrDefault(field => field.Name == "idempotencyKey") is { } key)
+        {
+            var rawObject = JsonNode.Parse(rawJson) as JsonObject ?? new JsonObject();
+            rawObject[key.Name] = key.Value;
+            rawJson = rawObject.ToJsonString(json);
+        }
+        confirmed = false; error = null; result = null;
+    }
+
+    private async Task InvokeAsync()
+    {
+        busy = true; error = null; result = null;
+        try
+        {
+            JsonElement payload;
+            if (rawInput)
+            {
+                using var parsed = JsonDocument.Parse(rawJson);
+                payload = parsed.RootElement.Clone();
+            }
+            else
+            {
+                var input = new JsonObject();
+                foreach (var field in fields)
+                {
+                    var value = field.Read(Definition.SensitiveInput);
+                    if (value is not null || field.Required) input[field.Name] = value;
+                }
+                payload = JsonSerializer.SerializeToElement(input);
+            }
+            var actor = await Access.ActorAsync();
+            result = await Catalog.InvokeAsync(actor, Definition.Id, new(payload, confirmed));
+            await Completed.InvokeAsync(result.Value);
+        }
+        catch (JsonException) { error = "Проверьте значения JSON и числовых полей."; }
+        catch (Exception exception) { error = Definition.SensitiveInput ? "Не удалось выполнить операцию. Проверьте данные и настройки доступа." : WebAccess.Error(exception); }
+        finally
+        {
+            if (Definition.SensitiveInput)
+            {
+                foreach (var field in fields) { field.Value = ""; field.Checked = false; }
+                rawJson = "";
+            }
+            confirmed = false; busy = false;
+        }
+    }
+
+    private static Guid? DownloadId(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object) return null;
+        foreach (var key in new[] { "downloadId", "id" })
+            if (value.TryGetProperty(key, out var id) && id.ValueKind == JsonValueKind.String && id.TryGetGuid(out var guid) &&
+                (key == "downloadId" || value.TryGetProperty("contentType", out _) || value.TryGetProperty("mimeType", out _))) return guid;
+        return null;
+    }
+}

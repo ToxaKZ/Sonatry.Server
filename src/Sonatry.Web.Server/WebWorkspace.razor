@@ -1,0 +1,269 @@
+@page "/web"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = WebUiPlugin.Scheme)]
+@implements IAsyncDisposable
+@inject ServerOperations Operations
+@inject WebAccess Access
+@inject WebConnectionState Connection
+
+<header class="topbar">
+    <span class="brand">SONATRY</span><span class="connection">WEB / SERVER</span>
+    <span class="spacer"></span>
+    @if (actor is not null) { <span class="muted">@actor.Name</span> }
+    <form method="post" action="/web/logout" data-enhance="false"><AntiforgeryToken /><button type="submit">Выйти</button></form>
+</header>
+<nav class="toolbar" aria-label="Основное меню">
+    <button class="@(view == "meeting" ? "active" : "")" @onclick='() => view = "meeting"'>Встречи</button>
+    @if (Can("control"))
+    {
+        <button class="primary" @onclick='() => view = "record"'>Начать запись</button>
+        <button @onclick='() => view = "upload"'>Открыть WAV</button>
+    }
+    @if (Can("configure")) { <button @onclick='() => view = "settings"'>Настройки</button> }
+    <button @onclick='() => view = "jobs"'>Задания</button>
+    <button @onclick='() => view = "operations"'>Все операции</button>
+    <span class="spacer"></span><button @onclick="() => RefreshAsync(true)" disabled="@busy">Обновить</button>
+</nav>
+@if (error is not null) { <div class="error" role="alert">@error</div> }
+@if (capabilities is not null)
+{
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="eyebrow">Сессии и архив</div>
+            @foreach (var session in sessions)
+            {
+                <button class="session @(selected?.Id == session.Id ? "active" : "")" @onclick="() => SelectAsync(session.Id)">
+                    @session.Title<small>@State(session.State) · @session.CreatedAt.ToLocalTime().ToString("dd.MM HH:mm") · @session.SegmentCount реплик</small>
+                </button>
+            }
+            @if (sessions.Count == 0) { <p class="empty">Начните запись или откройте WAV.</p> }
+            <div class="actions"><button disabled="@(archiveOffset == 0)" @onclick="PreviousArchiveAsync">Назад</button><button disabled="@(!nextArchive.HasValue)" @onclick="MoreArchiveAsync">Дальше</button></div>
+        </aside>
+        @if (view == "settings") { <main class="main wide"><WebSettings Applied="() => RefreshAsync(true)" /></main> }
+        else if (view == "operations") { <main class="main wide"><WebOperations SessionId="selected?.Id" /></main> }
+        else if (view == "record" || view == "upload")
+        {
+            <main class="main wide"><WebStartMeeting FileMode="@(view == "upload")" ImportId="ImportedId" Capabilities="capabilities" Started="StartedAsync" @key="view" /></main>
+        }
+        else if (view == "jobs") { <main class="main wide"><WebJobs Jobs="jobs" CanControl='Can("control")' Refresh="() => RefreshAsync(true)" /></main> }
+        else
+        {
+            <main class="main">
+                @if (selected is null) { <h1>Рабочее пространство</h1><p class="empty">Выберите встречу слева или начните новую.</p> }
+                else
+                {
+                    <div class="row"><h1>@selected.Title</h1><span class="badge">@State(selected.State)</span></div>
+                    <p class="muted">@selected.Profile.Id · @selected.SegmentCount реплик</p>
+                    @if (Can("control") && Active(selected.State))
+                    {
+                        <div class="actions"><button @onclick="StopAsync" disabled="@busy">Остановить с обработкой хвоста</button><button class="danger" @onclick="CancelAsync" disabled="@busy">Прервать</button></div>
+                        @if (confirmCancel)
+                        {
+                            <section class="card" role="alert">
+                                <p>Прервать обработку? Оставшийся звук не будет распознан. Уже готовый текст сохранится.</p>
+                                <div class="actions"><button class="danger" @onclick="CancelAsync" disabled="@busy">Подтвердить прерывание</button><button @onclick="() => confirmCancel = false">Продолжить запись</button></div>
+                            </section>
+                        }
+                    }
+                    @if (selected.Failure is { } failure) { <p class="error">@failure.Code: @failure.Message</p> }
+                    <div class="tabs">
+                        <button class="@(tab == "text" ? "active" : "")" @onclick='() => tab = "text"'>Текст</button>
+                        <button class="@(tab == "notes" ? "active" : "")" @onclick='() => tab = "notes"'>Итог и заметки</button>
+                        <button class="@(tab == "panels" ? "active" : "")" @onclick='() => tab = "panels"'>Панели модулей</button>
+                        <WebWorkspaceModules Panels="workspacePanels" ActiveTab="tab" SessionId="selected.Id" Context="WorkspaceContext()" Selected="value => tab = value" />
+                    </div>
+                    <WebWorkspaceModules Panels="workspacePanels" CommandsOnly="true" SessionId="selected.Id" Context="WorkspaceContext()" Selected="value => tab = value" Refresh="ReadWorkspacePanelsAsync" />
+                    @if (tab == "panels") { <WebPanels SessionId="selected.Id" @key="selected.Id" /> }
+                    else if (tab == "notes") { <WebMeetingNotes SessionId="selected.Id" @key="selected.Id" /> }
+                    else if (workspacePanels.FirstOrDefault(panel => tab == "shared:" + panel.Definition.Id && panel.Definition.Region == "tab") is { } shared)
+                    {
+                        <WebPanel Snapshot="shared" SessionId="selected.Id" Context="WorkspaceContext()" Refresh="ReadWorkspacePanelsAsync" @key="shared.Definition.Id" />
+                    }
+                    else
+                    {
+                        @foreach (var segment in transcript)
+                        {
+                            <button class="replica @(selectedSegment?.SegmentId == segment.SegmentId ? "selected" : "")" @onclick="() => SelectSegmentAsync(segment)">
+                                <header>@segment.Start.ToString(@"hh\:mm\:ss") · @segment.TrackId</header>
+                                <span>@segment.Text</span>
+                                @foreach (var translation in translations.Where(item => item.Source.SegmentId == segment.SegmentId && item.Source.Revision == segment.Revision))
+                                {
+                                    <span class="translation">@translation.Text</span>
+                                }
+                                @foreach (var annotation in workspacePanels.Where(panel => panel.Definition.Region == "annotation").SelectMany(panel => panel.Content?.Annotations ?? [])
+                                    .Where(annotation => annotation.Source == new SourceReference(segment.SegmentId, segment.Revision)))
+                                {
+                                    <span class="module-annotation">@annotation.Text</span>
+                                }
+                            </button>
+                        }
+                        @if (transcript.Count == 0) { <p class="empty">@(Active(selected.State) ? "Ожидаем распознанную речь…" : "В этой встрече нет распознанных реплик.")</p> }
+                        <div class="actions">
+                            <button disabled="@(transcriptOffset == 0)" @onclick="PreviousTranscriptAsync">Предыдущие</button>
+                            <button disabled="@(!nextTranscript.HasValue)" @onclick="NextTranscriptAsync">Следующие</button>
+                            <small>@(transcriptOffset + (transcript.Count > 0 ? 1 : 0))–@(transcriptOffset + transcript.Count) из @selected.SegmentCount</small>
+                        </div>
+                    }
+                }
+            </main>
+            <aside class="inspector">
+                <div class="eyebrow">Инспектор</div>
+                @if (selectedSegment is { } inspected)
+                {
+                    <section class="card"><h3>Реплика</h3><p>@inspected.Text</p><small>@inspected.Start — @inspected.End · @inspected.Language<br />Ревизия @inspected.Revision</small></section>
+                }
+                @if (selected is not null)
+                {
+                    <section class="card"><h3>Профиль</h3><p>@selected.Profile.Id</p><small>ASR: @selected.Profile.RecognizerId<br />Сегментация: @selected.Profile.SegmenterId<br />Фрагменты до @selected.Profile.ChunkSeconds с<br />Дорожек: @selected.Tracks.Count</small></section>
+                    <small class="muted">Сессия @selected.Id</small>
+                    <p><button @onclick='() => view = "operations"'>Действия с встречей</button></p>
+                    @foreach (var panel in workspacePanels.Where(panel => panel.Definition.Region == "inspector"))
+                    {
+                        <WebPanel Snapshot="panel" SessionId="selected.Id" Context="WorkspaceContext()" Refresh="ReadWorkspacePanelsAsync" @key="panel.Definition.Id" />
+                    }
+                }
+                else { <p class="empty">Выберите сессию или реплику.</p> }
+            </aside>
+        }
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "import")] public Guid? ImportedId { get; set; }
+    private AccessIdentity? actor;
+    private HostCapabilities? capabilities;
+    private IReadOnlyList<SessionSnapshot> sessions = [];
+    private IReadOnlyList<JobSnapshot> jobs = [];
+    private SessionSnapshot? selected;
+    private TranscriptSegment? selectedSegment;
+    private IReadOnlyList<TranscriptSegment> transcript = [];
+    private IReadOnlyList<SegmentProcessingResult> translations = [];
+    private IReadOnlyList<PanelSnapshot> workspacePanels = [];
+    private readonly WebTranslationReader translationReader = new();
+    private int archiveOffset;
+    private int? nextArchive;
+    private int transcriptOffset;
+    private int? nextTranscript;
+    private string view = "meeting";
+    private string tab = "text";
+    private string? error;
+    private bool busy;
+    private readonly CancellationTokenSource lifetime = new();
+    private Task? polling;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (ImportedId.HasValue) view = "upload";
+        await RefreshAsync(true);
+        polling = PollAsync();
+    }
+
+    private async Task PollAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(lifetime.Token))
+                if (Connection.Connected)
+                    await InvokeAsync(async () => { if (!busy) await RefreshAsync(false); StateHasChanged(); });
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+
+    private bool Can(string permission) => actor?.Permissions.Contains(permission) == true;
+    private static bool Active(SessionState state) => state is SessionState.Created or SessionState.Starting or SessionState.Running or SessionState.Stopping;
+    private static string State(SessionState state) => state switch
+    {
+        SessionState.Created => "Создана", SessionState.Starting => "Запускается", SessionState.Running => "Записывается", SessionState.Stopping => "Завершается",
+        SessionState.Completed => "Завершена", SessionState.Canceled => "Прервана", _ => "Ошибка"
+    };
+
+    private async Task RefreshAsync(bool manual)
+    {
+        try
+        {
+            actor = await Access.ActorAsync();
+            capabilities = Operations.Capabilities(actor);
+            var archive = Operations.Archive(actor, archiveOffset, 50);
+            nextArchive = archive.NextOffset;
+            sessions = Operations.Sessions(actor).Concat(archive.Items).DistinctBy(item => item.Id).OrderByDescending(item => item.CreatedAt).ToArray();
+            jobs = Operations.Jobs(actor, 0, 100).Items;
+            if (selected is not null) await ReadTranscriptAsync(selected.Id);
+            if (manual) error = null;
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+
+    private async Task ReadTranscriptAsync(Guid id)
+    {
+        var page = Operations.Transcript(actor!, id, transcriptOffset, 50);
+        selected = page.Session; transcript = page.Segments; nextTranscript = page.NextOffset;
+        selectedSegment = selectedSegment is null ? null : transcript.FirstOrDefault(item => item.SegmentId == selectedSegment.SegmentId);
+        translations = await translationReader.ReadAsync(id, selected.Profile.Postprocessors ?? [], transcript,
+            (kind, sources) => Operations.ArtifactsForSources(actor!, id, kind, sources), lifetime.Token);
+        await ReadWorkspacePanelsAsync();
+    }
+
+    private async Task SelectAsync(Guid id)
+    {
+        transcriptOffset = 0; selectedSegment = null; view = "meeting"; confirmCancel = false; workspacePanels = [];
+        try { actor = await Access.ActorAsync(); await ReadTranscriptAsync(id); error = null; }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+
+    private PanelContext WorkspaceContext() => new("session", selected?.Id, Session: selected)
+    {
+        Sources = transcript.Select(segment => new SourceReference(segment.SegmentId, segment.Revision)).ToArray(),
+        SelectedSource = selectedSegment is { } segment ? new(segment.SegmentId, segment.Revision) : null
+    };
+
+    private async Task SelectSegmentAsync(TranscriptSegment segment)
+    {
+        selectedSegment = segment;
+        await ReadWorkspacePanelsAsync();
+    }
+
+    private async Task ReadWorkspacePanelsAsync()
+    {
+        if (selected is null || actor is null) { workspacePanels = []; return; }
+        var context = WorkspaceContext();
+        try
+        {
+            actor = await Access.ActorAsync();
+            var panels = await Operations.ReadPanels(actor, new(context.Screen, context.SessionId)
+            { Sources = context.Sources, SelectedSource = context.SelectedSource }, lifetime.Token);
+            var current = WorkspaceContext();
+            if (current.SessionId != context.SessionId || current.SelectedSource != context.SelectedSource || !current.Sources.SequenceEqual(context.Sources)) return;
+            workspacePanels = panels;
+            if (tab.StartsWith("shared:", StringComparison.Ordinal) && !panels.Any(panel => tab == "shared:" + panel.Definition.Id && panel.Definition.Region == "tab")) tab = "text";
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception exception) { workspacePanels = []; error = WebAccess.Error(exception); }
+    }
+
+    private async Task StartedAsync(SessionSnapshot session) { await SelectAsync(session.Id); await RefreshAsync(true); }
+    private async Task StopAsync() => await ChangeAsync(() => Operations.StopSessionAsync(actor!, selected!.Id));
+    private bool confirmCancel;
+    private async Task CancelAsync()
+    {
+        if (!confirmCancel) { confirmCancel = true; return; }
+        confirmCancel = false;
+        await ChangeAsync(() => Operations.CancelSessionAsync(actor!, selected!.Id, confirmed: true));
+    }
+    private async Task ChangeAsync(Func<Task<SessionSnapshot>> action)
+    {
+        busy = true;
+        try { actor = await Access.ActorAsync(); selected = await action(); await RefreshAsync(true); }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+        finally { busy = false; }
+    }
+    private async Task PreviousTranscriptAsync() { transcriptOffset = Math.Max(0, transcriptOffset - 50); await RefreshAsync(true); }
+    private async Task NextTranscriptAsync() { transcriptOffset = nextTranscript ?? transcriptOffset; await RefreshAsync(true); }
+    private async Task MoreArchiveAsync() { archiveOffset = nextArchive ?? archiveOffset; await RefreshAsync(true); }
+    private async Task PreviousArchiveAsync() { archiveOffset = Math.Max(0, archiveOffset - 50); await RefreshAsync(true); }
+    public async ValueTask DisposeAsync()
+    {
+        lifetime.Cancel();
+        if (polling is not null) await polling;
+        lifetime.Dispose();
+    }
+}

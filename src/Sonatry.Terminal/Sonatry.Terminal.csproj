@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Terminal.Gui" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Api.Contracts/Sonatry.Api.Contracts.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Presentation.Abstractions/Sonatry.Presentation.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

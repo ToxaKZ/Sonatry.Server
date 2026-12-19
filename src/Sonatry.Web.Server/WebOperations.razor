@@ -1,0 +1,44 @@
+@inject ServerOperationCatalog Catalog
+@inject WebAccess Access
+
+<h1>Все операции</h1>
+<p class="muted">Общий каталог сервера. Здесь доступны операции встроенных и подключённых модулей.</p>
+<div class="actions"><button @onclick="() => RefreshAsync()">Обновить каталог</button></div>
+<input aria-label="Поиск операции" placeholder="Название, модуль или действие" @bind="filter" @bind:event="oninput" />
+<div class="columns">
+    <div class="card">
+        @foreach (var operation in Filtered)
+        {
+            <button class="list-button @(selected == operation.Id ? "active" : "")" @onclick="() => selected = operation.Id">@operation.Title <small>@operation.Category</small></button>
+        }
+        @if (!Filtered.Any()) { <p class="empty">Операции не найдены.</p> }
+    </div>
+    <div>
+        @if (items.FirstOrDefault(item => item.Id == selected) is { } current)
+        {
+            <WebOperationForm Definition="current" SessionId="SessionId" @key="current.Id" Completed="RefreshAsync" />
+        }
+        else { <p class="empty">Выберите действие слева.</p> }
+    </div>
+</div>
+@if (error is not null) { <p class="error">@error</p> }
+
+@code {
+    [Parameter] public Guid? SessionId { get; set; }
+    private IReadOnlyList<OperationDefinition> items = [];
+    private string filter = "";
+    private string? selected;
+    private string? error;
+    private IEnumerable<OperationDefinition> Filtered => items.Where(item => (item.Title + " " + item.Id + " " + item.Category + " " + item.Description).Contains(filter, StringComparison.OrdinalIgnoreCase));
+    protected override Task OnInitializedAsync() => RefreshAsync();
+    private async Task RefreshAsync(JsonElement _ = default)
+    {
+        try
+        {
+            items = Catalog.List(await Access.ActorAsync());
+            selected ??= items.FirstOrDefault()?.Id;
+            error = null;
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+}

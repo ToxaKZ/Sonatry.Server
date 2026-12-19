@@ -1,0 +1,24 @@
+<section class="card">
+    <h2>@Snapshot.Definition.Title</h2>
+    @if (Snapshot.Error is not null) { <p class="error">@Snapshot.Error</p> }
+    @foreach (var block in Snapshot.Content?.Blocks ?? [])
+    {
+        <h3>@block.Text</h3>
+        @if (block.Kind == "table")
+        {
+            <table><thead><tr>@foreach (var column in block.Columns ?? []) { <th>@column</th> }</tr></thead><tbody>@foreach (var row in block.Rows ?? []) { <tr>@foreach (var value in row) { <td>@value</td> }</tr> }</tbody></table>
+        }
+        else if (block.Series is { Count: > 0 }) { <WebChart Block="block" /> }
+    }
+    @foreach (var action in Snapshot.Content?.Actions ?? [])
+    {
+        <WebPanelAction PanelId="Snapshot.Definition.Id" Action="action" SessionId="SessionId" Context="Context" Completed="Refresh" @key="action.Id" />
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PanelSnapshot Snapshot { get; set; } = default!;
+    [Parameter] public Guid SessionId { get; set; }
+    [Parameter] public PanelContext? Context { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; }
+}

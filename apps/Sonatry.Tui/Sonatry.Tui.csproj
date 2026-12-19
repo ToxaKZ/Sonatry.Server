@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Composition/Sonatry.Composition.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Net.Host/Sonatry.Net.Host.csproj" />
+    <ProjectReference Include="../../src/Sonatry.Client/Sonatry.Client.csproj" />
+    <ProjectReference Include="../../src/Sonatry.Terminal/Sonatry.Terminal.csproj" />
+    <ProjectReference Include="../../src/Sonatry.Tui.Notes/Sonatry.Tui.Notes.csproj" />
+  </ItemGroup>
+</Project>

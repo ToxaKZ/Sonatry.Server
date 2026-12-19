@@ -1,0 +1,24 @@
+@inherits WebSettingsBase
+
+@if (Snapshot is not null)
+{
+    <section class="card"><h2>Интерфейсы сервера</h2><p class="muted">HTTP API переключается сразу. Остальные интерфейсы, включая Web, применяются после перезапуска сервера. Запись и обработка принадлежат общему host.</p>
+        <table><thead><tr><th>Интерфейс</th><th>Сохранён</th><th>Работает</th></tr></thead><tbody>
+            @foreach (var id in InterfaceSettings.From(Snapshot.Configuration).Enabled.Keys.Order(StringComparer.Ordinal))
+            {
+                <tr><td>@id.ToUpperInvariant()</td><td><input aria-label="@("Включить " + id)" type="checkbox" checked="@InterfaceSettings.From(Snapshot.Configuration).IsEnabled(id)" @onchange="e => ToggleAsync(id, (bool)e.Value!)" disabled="@Busy" /></td><td>@(Snapshot.ActiveInterfaces?.IsEnabled(id) == true ? "Включён" : "Выключен")</td></tr>
+            }
+        </tbody></table>
+    </section>
+}
+@if (Error is not null) { <p class="error" role="alert">@Error</p> }
+@if (Notice is not null) { <p class="notice">@Notice</p> }
+
+@code {
+    private Task ToggleAsync(string id, bool enabled) => RunAsync(actor =>
+    {
+        Operations.MutateConfiguration(actor, new("enableInterface", Key: id, Enabled: enabled));
+        Notice = id == "http" ? "HTTP API переключён." : "Изменение сохранено. Для применения перезапустите сервер.";
+        return Task.CompletedTask;
+    });
+}

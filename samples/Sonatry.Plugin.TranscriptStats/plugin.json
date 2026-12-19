@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "apiVersion": 3,
+  "entryAssembly": "Sonatry.Plugin.TranscriptStats.dll",
+  "entryType": "Sonatry.Samples.TranscriptStatsPlugin",
+  "definition": {
+    "type": "transcript-stats",
+    "category": "panel",
+    "capabilities": ["panel", "session-query", "operation"],
+    "description": "Статистика по длине реплик в транскрипте",
+    "parameters": [
+      {
+        "key": "minimumWords",
+        "description": "Слов в реплике, минимум",
+        "default": "1",
+        "kind": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    ]
+  }
+}

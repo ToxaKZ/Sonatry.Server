@@ -1,0 +1,34 @@
+@inject ServerOperations Operations
+@inject WebAccess Access
+
+<h1>Задания</h1>
+<p class="muted">Обработка выполняется сервером и продолжается после закрытия страницы.</p>
+<table><thead><tr><th>Задание</th><th>Состояние</th><th>Создано</th><th></th></tr></thead><tbody>
+@foreach (var job in Jobs)
+{
+    <tr><td>@job.Kind<br /><small>@job.Id</small></td><td>@job.Status @if (job.Error is not null) { <p class="error">@job.Error.Message</p> }</td><td>@job.CreatedAt.ToLocalTime().ToString("dd.MM HH:mm:ss")</td><td>@if (job.Status is "queued" or "running" or "pending")
+    {
+        if (pendingCancellation == job.Id)
+        {
+            <button @onclick="() => CancelAsync(job.Id)" disabled="@(!CanControl)">Подтверждаю отмену</button>
+            <button @onclick="() => pendingCancellation = null">Назад</button>
+        }
+        else { <button @onclick="() => pendingCancellation = job.Id" disabled="@(!CanControl)">Отменить задание</button> }
+    }</td></tr>
+}
+</tbody></table>
+@if (Jobs.Count == 0) { <p class="empty">Заданий пока нет.</p> }
+@if (error is not null) { <p class="error" role="alert">@error</p> }
+
+@code {
+    [Parameter] public IReadOnlyList<JobSnapshot> Jobs { get; set; } = [];
+    [Parameter] public bool CanControl { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; }
+    private string? error;
+    private Guid? pendingCancellation;
+    private async Task CancelAsync(Guid id)
+    {
+        try { Operations.CancelJob(await Access.ActorAsync(), id, confirmed: true); pendingCancellation = null; await Refresh.InvokeAsync(); error = null; }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+}

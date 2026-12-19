@@ -1,0 +1,35 @@
+@if (!CommandsOnly)
+{
+    @foreach (var panel in Panels.Where(panel => panel.Definition.Region == "tab"))
+    {
+        <button class="@(ActiveTab == "shared:" + panel.Definition.Id ? "active" : "")" @onclick='() => Selected.InvokeAsync("shared:" + panel.Definition.Id)'>@panel.Definition.Title</button>
+    }
+}
+else if (Panels.Any(panel => panel.Definition.CommandTitle is not null || panel.Content?.Actions?.Any(action => action.ShowInCommands) == true))
+{
+    <details><summary>Команды модулей</summary>
+        <div class="actions">
+            @foreach (var panel in Panels.Where(panel => panel.Definition.Region == "tab" && panel.Definition.CommandTitle is not null))
+            {
+                <button @onclick='() => Selected.InvokeAsync("shared:" + panel.Definition.Id)'>@panel.Definition.CommandTitle</button>
+            }
+        </div>
+        @foreach (var panel in Panels)
+        {
+            @foreach (var action in (panel.Content?.Actions ?? []).Where(action => action.ShowInCommands))
+            {
+                <WebPanelAction PanelId="panel.Definition.Id" Action="action" SessionId="SessionId" Context="Context" Completed="Refresh" @key='panel.Definition.Id + ":" + action.Id' />
+            }
+        }
+    </details>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<PanelSnapshot> Panels { get; set; } = [];
+    [Parameter] public string ActiveTab { get; set; } = "text";
+    [Parameter] public Guid SessionId { get; set; }
+    [Parameter] public PanelContext? Context { get; set; }
+    [Parameter] public bool CommandsOnly { get; set; }
+    [Parameter] public EventCallback<string> Selected { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; }
+}

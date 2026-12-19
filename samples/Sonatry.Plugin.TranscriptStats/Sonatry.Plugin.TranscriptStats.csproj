@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Application/Sonatry.Application.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Configuration/Sonatry.Configuration.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Presentation.Abstractions/Sonatry.Presentation.Abstractions.csproj" />
+    <EmbeddedResource Include="plugin.json" LogicalName="plugin.json" />
+    <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

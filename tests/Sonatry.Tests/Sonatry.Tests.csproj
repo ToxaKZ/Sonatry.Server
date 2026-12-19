@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sonatry.Mcp.Server/Sonatry.Mcp.Server.csproj" />
+    <ProjectReference Include="../../src/Sonatry.Web.Server/Sonatry.Web.Server.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Composition/Sonatry.Composition.csproj" />
+    <Reference Include="Microsoft.CodeAnalysis">
+      <HintPath>$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp">
+      <HintPath>$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio"><PrivateAssets>all</PrivateAssets></PackageReference>
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Application/Sonatry.Application.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Audio.Wav/Sonatry.Audio.Wav.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Asr.Whisper/Sonatry.Asr.Whisper.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Asr.Parakeet/Sonatry.Asr.Parakeet.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Storage.Sqlite/Sonatry.Storage.Sqlite.csproj" />
+    <ProjectReference Include="../../apps/Sonatry.Tui/Sonatry.Tui.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Audio.Segmentation/Sonatry.Audio.Segmentation.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Audio.Silero/Sonatry.Audio.Silero.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Text.Rules/Sonatry.Text.Rules.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Analysis.Meetings/Sonatry.Analysis.Meetings.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Providers.OpenAICompatible/Sonatry.Providers.OpenAICompatible.csproj" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Net.Host/Sonatry.Net.Host.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Providers.OpenAI/Sonatry.Providers.OpenAI.csproj" />
+  </ItemGroup>
+</Project>

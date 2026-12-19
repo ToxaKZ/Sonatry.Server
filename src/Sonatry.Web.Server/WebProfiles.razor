@@ -1,0 +1,87 @@
+@inherits WebSettingsBase
+
+@if (Snapshot is not null)
+{
+    <p class="muted">Профиль выбирает экземпляры обработки. Изменения применяются к новым сессиям после нажатия «Применить».</p>
+    <div class="columns">
+        <section class="card">
+            @foreach (var profile in Snapshot.Configuration.Profiles)
+            {
+                <button class="list-button @(selected == profile.Key ? "active" : "")" @onclick="() => Select(profile.Key)">@profile.Key <small>@(Snapshot.Configuration.ActiveProfile == profile.Key ? "По умолчанию" : "")</small></button>
+            }
+            <label for="new-profile">Имя нового профиля</label><input id="new-profile" @bind="newId" @bind:event="oninput" />
+            <div class="actions"><button @onclick="AddAsync" disabled="@(Busy || newId.Length == 0)">Добавить профиль</button></div>
+        </section>
+        <section class="card">
+            @if (selected is not null)
+            {
+                <h2>@selected</h2>
+                <div class="form-grid">
+                    <div><label for="profile-recognizer">Распознавание</label><select id="profile-recognizer" @bind="recognizer">@foreach (var id in Instances("recognizer", recognizer)) { <option value="@id">@id</option> }</select></div>
+                    <div><label for="profile-segmenter">Сегментация</label><select id="profile-segmenter" @bind="segmenter">@foreach (var id in Instances("segmenter", segmenter)) { <option value="@id">@id</option> }</select></div>
+                    <div><label for="profile-language">Язык</label><input id="profile-language" @bind="language" /></div>
+                    <div><label for="profile-chunks">Длина фрагмента, с</label><input id="profile-chunks" type="number" min="1" max="30" @bind="chunkSeconds" /></div>
+                    <div><label for="profile-queue">Очередь аудио</label><input id="profile-queue" type="number" min="1" max="16" @bind="queue" /></div>
+                </div>
+                <h3>Обработчики реплик</h3>
+                @foreach (var id in processors.Keys.ToArray())
+                {
+                    <label class="check"><input type="checkbox" @bind="processors[id]" />@id</label>
+                }
+                @if (processors.Count == 0) { <p class="muted">Включите нужные обработчики в разделе плагинов.</p> }
+                <details><summary>Граф обработки</summary><p class="muted">JSON узлов и связей. Значение null использует стандартный маршрут.</p><textarea @bind="pipeline" spellcheck="false" style="min-height:190px"></textarea></details>
+                <div class="actions"><button class="primary" @onclick="SaveProfileAsync" disabled="@Busy">Сохранить</button><button @onclick="UseAsync" disabled="@Busy">По умолчанию</button><button @onclick="ApplyAsync" disabled="@(Busy || !Snapshot.PendingReload)">Применить</button></div>
+            }
+            else { <p class="empty">Выберите профиль.</p> }
+        </section>
+    </div>
+}
+@if (Error is not null) { <p class="error" role="alert">@Error</p> }
+@if (Notice is not null) { <p class="notice">@Notice</p> }
+
+@code {
+    private string? selected;
+    private string newId = "";
+    private string recognizer = "";
+    private string segmenter = "";
+    private string language = "auto";
+    private int chunkSeconds;
+    private int queue;
+    private string pipeline = "null";
+    private Dictionary<string, bool> processors = [];
+
+    private IEnumerable<string> Instances(string category, string current = "")
+    {
+        var types = Snapshot!.PluginTypes.Where(type => type.ProvidesCapability(category)).Select(type => type.Type).ToHashSet();
+        return new[] { current }.Where(id => id.Length > 0).Concat(Snapshot.Configuration.Plugins.Where(item => item.Value.Enabled && types.Contains(item.Value.Type)).Select(item => item.Key)).Distinct();
+    }
+
+    private void Select(string id)
+    {
+        selected = id; var profile = Snapshot!.Configuration.Profiles[id];
+        recognizer = profile.RecognizerId; segmenter = profile.SegmenterId; language = profile.Language;
+        chunkSeconds = profile.ChunkSeconds; queue = profile.AudioQueueCapacity;
+        pipeline = JsonSerializer.Serialize(profile.Pipeline, new JsonSerializerOptions(ConfigurationStore.JsonOptions) { WriteIndented = true });
+        var chosen = (profile.Postprocessors ?? []).ToHashSet();
+        processors = chosen.Concat(Instances("segment-postprocessor")).Distinct().ToDictionary(key => key, key => chosen.Contains(key));
+    }
+
+    private Task SaveProfileAsync() => RunAsync(async actor =>
+    {
+        if (selected is null || Snapshot is null) return;
+        var copy = ConfigurationStore.Snapshot(Snapshot.Configuration);
+        copy.Profiles[selected] = copy.Profiles[selected] with { RecognizerId = recognizer, SegmenterId = segmenter,
+            Language = language, ChunkSeconds = chunkSeconds, AudioQueueCapacity = queue,
+            Postprocessors = processors.Where(item => item.Value).Select(item => item.Key).ToArray(),
+            Pipeline = JsonSerializer.Deserialize<PipelineDefinition>(pipeline, ConfigurationStore.JsonOptions) };
+        await Operations.PutConfiguration(actor, new(copy) { ExpectedRevision = Snapshot.Revision });
+        Notice = "Профиль сохранён. Примените настройки перед новой сессией.";
+    });
+
+    private Task UseAsync() => RunAsync(actor => { Operations.MutateConfiguration(actor, new("setHost", Key: "activeProfile", Value: selected)); return Task.CompletedTask; });
+    private async Task AddAsync()
+    {
+        await RunAsync(actor => { Operations.MutateConfiguration(actor, new("addProfile", newId)); return Task.CompletedTask; });
+        if (Snapshot?.Configuration.Profiles.ContainsKey(newId) == true) { Select(newId); newId = ""; }
+    }
+}

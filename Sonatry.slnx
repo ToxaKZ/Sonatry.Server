@@ -1,0 +1,30 @@
+<Solution>
+  <Project Path="src/Sonatry.Web.Server/Sonatry.Web.Server.csproj" />
+  <Folder Name="/apps/">
+    <Project Path="apps/Sonatry/Sonatry.csproj" />
+    <Project Path="apps/Sonatry.Cli/Sonatry.Cli.csproj" />
+    <Project Path="apps/Sonatry.Mcp/Sonatry.Mcp.csproj" />
+    <Project Path="apps/Sonatry.Server/Sonatry.Server.csproj" />
+    <Project Path="apps/Sonatry.Tui/Sonatry.Tui.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Sonatry.Plugin.TranscriptStats/Sonatry.Plugin.TranscriptStats.csproj" />
+    <Project Path="samples/Sonatry.SdkExample/Sonatry.SdkExample.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Sonatry.Client/Sonatry.Client.csproj" />
+    <Project Path="src/Sonatry.Http.Server/Sonatry.Http.Server.csproj" />
+    <Project Path="src/Sonatry.Mcp.Server/Sonatry.Mcp.Server.csproj" />
+    <Project Path="src/Sonatry.Server.Runtime/Sonatry.Server.Runtime.csproj" />
+    <Project Path="src/Sonatry.Terminal/Sonatry.Terminal.csproj" />
+    <Project Path="src/Sonatry.Tui.Notes/Sonatry.Tui.Notes.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Sonatry.LegacyImport/Sonatry.LegacyImport.csproj" />
+    <Project Path="tools/Sonatry.LegacyImport.Verification/Sonatry.LegacyImport.Verification.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sonatry.Server.Verification/Sonatry.Server.Verification.csproj" />
+    <Project Path="tests/Sonatry.Tests/Sonatry.Tests.csproj" />
+  </Folder>
+</Solution>

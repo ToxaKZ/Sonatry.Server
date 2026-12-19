@@ -1,0 +1,55 @@
+@inject ServerOperations Operations
+@inject WebAccess Access
+
+<section class="card"><h3>@Action.Label</h3>
+    @foreach (var input in Action.Inputs ?? [])
+    {
+        <label for="@("panel-" + PanelId + "-" + input.Id)">@input.Label</label><input id="@("panel-" + PanelId + "-" + input.Id)" @bind="values[input.Id]" />
+    }
+    @if (Action.RequiresConfirmation) { <label class="check"><input type="checkbox" @bind="confirmed" />Подтверждаю «@Action.Label»</label> }
+    <div class="actions"><button @onclick="InvokeAsync" disabled="@(!canControl || busy || Action.RequiresConfirmation && !confirmed)">@Action.Label</button></div>
+    @if (error is not null) { <p class="error">@error</p> }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string PanelId { get; set; } = "";
+    [Parameter, EditorRequired] public PanelAction Action { get; set; } = default!;
+    [Parameter] public Guid SessionId { get; set; }
+    [Parameter] public PanelContext? Context { get; set; }
+    [Parameter] public EventCallback Completed { get; set; }
+    private Dictionary<string, string> values = [];
+    private bool confirmed;
+    private bool busy;
+    private string? error;
+    private bool canControl;
+    private string? contextKey;
+
+    protected override void OnParametersSet()
+    {
+        var key = SessionId + ":" + Context?.SelectedSource + ":" + string.Join(';', Context?.Sources ?? []) + ":" + JsonSerializer.Serialize(Action);
+        if (contextKey == key) return;
+        contextKey = key;
+        values = (Action.Inputs ?? []).ToDictionary(input => input.Id, input => input.Default);
+        confirmed = false; error = null;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { canControl = (await Access.ActorAsync()).Permissions.Contains("control"); }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+    }
+    private async Task InvokeAsync()
+    {
+        busy = true;
+        try
+        {
+            await Operations.PanelAction(await Access.ActorAsync(), PanelId, new(Context?.Screen ?? "session", SessionId, Action.Id, values, confirmed)
+            {
+                Sources = Context?.Sources ?? [], SelectedSource = Context?.SelectedSource
+            }, CancellationToken.None);
+            error = null; await Completed.InvokeAsync();
+        }
+        catch (Exception exception) { error = WebAccess.Error(exception); }
+        finally { busy = false; confirmed = false; }
+    }
+}

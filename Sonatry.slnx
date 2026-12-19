@@ -19,10 +19,6 @@
     <Project Path="src/Sonatry.Terminal/Sonatry.Terminal.csproj" />
     <Project Path="src/Sonatry.Tui.Notes/Sonatry.Tui.Notes.csproj" />
   </Folder>
-  <Folder Name="/tools/">
-    <Project Path="tools/Sonatry.LegacyImport/Sonatry.LegacyImport.csproj" />
-    <Project Path="tools/Sonatry.LegacyImport.Verification/Sonatry.LegacyImport.Verification.csproj" />
-  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sonatry.Server.Verification/Sonatry.Server.Verification.csproj" />
     <Project Path="tests/Sonatry.Tests/Sonatry.Tests.csproj" />

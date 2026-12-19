@@ -35,7 +35,7 @@ dotnet run --project apps/Sonatry -c Release --no-build -- \
   tui --config ../.local/server/sonatry.json --server http://127.0.0.1:18760
 ```
 
-The clients read the host credential from the configuration directory. Keep that whole directory private. The default archive is `meetings-vnext.db`. To migrate an earlier archive, use [LegacyImport](tools/Sonatry.LegacyImport/README.md) on a copy.
+The clients read the host credential from the configuration directory. Keep that whole directory private. The default archive is `meetings-vnext.db`.
 
 ## Run the tests
 
@@ -152,7 +152,7 @@ until explicitly enabled.
 A graph declares nodes, typed port connections and named outputs. The profile
 provides the default graph; each track can override it. Source, segmenter and
 recognizer IDs refer to configured native instances. `$source` selects the
-track's source; the .NET facade resolves legacy profile aliases before passing
+track's source; the .NET facade resolves profile aliases before passing
 the graph to Core.
 
 `transcript` outputs build the primary structured transcript. Other outputs
@@ -200,13 +200,7 @@ they reuse the shared application handlers. File imports/downloads remain
 owned by their host. MCP control additionally requires `--mcp-control` at startup;
 [client setup is documented here](MCP.md).
 
-## Archive import and verification
-
-[LegacyImport](tools/Sonatry.LegacyImport/README.md) imports an explicit copy of a
-schema-5 archive into a new destination. It verifies text, revisions, source
-links, artifacts, notes/tasks and every PCM byte before publication. Missing
-historical source revisions fail explicitly; the importer invents no text.
-Startup never automatically converts the user's old archive.
+## Native integration checks
 
 With the same libraries and fixtures, run the native integration checks from this repository.
 
@@ -224,4 +218,4 @@ observer cleanup, shared clients, MCP/Web, restart and interface switching.
 The server tests cover the application, permissions, Notes, UI and native integration. Full-call performance, additional operating systems, paid
 LLM calls and a real Claude client are separate acceptance results.
 
-See the [changelog](CHANGELOG.md) for API changes and migration notes.
+See the [changelog](CHANGELOG.md) for API changes.

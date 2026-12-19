@@ -5,13 +5,12 @@
 Sonatry's standalone server and .NET 10 clients. Version
 `0.2.0-alpha.1` uses the independent Rust Core and Data libraries through
 `Sonatry.Net` and `Sonatry.Data.Net`. The tested native target is macOS ARM64.
-The previous managed audio engine remains in the separate legacy repository.
 
 ## Build and run
 
 Use .NET SDK 10.0.403. Clone [Net](https://github.com/ToxaKZ/Sonatry.Net) and [Plugins](https://github.com/ToxaKZ/Sonatry.Plugins) beside this repository. Build [Core and Data](https://github.com/ToxaKZ/Sonatry#open-the-desktop-app) in the same parent directory and download the [Whisper base model and public sample](https://github.com/ToxaKZ/Sonatry#transcribe-a-wav).
 
-Run these commands from `Sonatry.Server`. Give the server its own state directory, separate from NoteTaker and the legacy host.
+Run these commands from `Sonatry.Server`. Give the server its own state directory, separate from NoteTaker.
 
 ```sh
 export SONATRY_CORE_LIBRARY="$PWD/../Sonatry.Core/target/release/libsonatry_core.dylib"
@@ -201,7 +200,7 @@ they reuse the shared application handlers. File imports/downloads remain
 owned by their host. MCP control additionally requires `--mcp-control` at startup;
 [client setup is documented here](MCP.md).
 
-## Legacy data and verification
+## Archive import and verification
 
 [LegacyImport](tools/Sonatry.LegacyImport/README.md) imports an explicit copy of a
 schema-5 archive into a new destination. It verifies text, revisions, source
@@ -221,10 +220,8 @@ loopback port. The verification creates its own configuration/archive and checks
 real Whisper, independent cancellation, binary audio persistence, meter data,
 observer cleanup, shared clients, MCP/Web, restart and interface switching.
 
-Managed DSP-specific tests were retired with that engine. Native contracts are
-verified in `Sonatry.Core`; native storage in `Sonatry.Data`; this repository
-retains application, permission/security, Notes and UI tests plus the native
-integration runner. Full-call performance, additional operating systems, paid
+`Sonatry.Core` tests the native contracts and `Sonatry.Data` tests storage.
+The server tests cover the application, permissions, Notes, UI and native integration. Full-call performance, additional operating systems, paid
 LLM calls and a real Claude client are separate acceptance results.
 
 See the [changelog](CHANGELOG.md) for API changes and migration notes.

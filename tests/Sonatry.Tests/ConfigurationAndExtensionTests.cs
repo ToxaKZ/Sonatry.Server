@@ -82,7 +82,7 @@ public sealed class ConfigurationAndExtensionTests
     [Fact]
     public async Task DisabledArchiveLeavesInMemorySessionUsableAndReportsUnavailable()
     {
-        using var directory = new TemporaryDirectory(); using var wav = new TemporaryWav();
+        using var directory = new TemporaryDirectory();
         var config = TestConfig();
         config.Plugins["sqlite"] = config.Plugins["sqlite"] with { Enabled = false };
         var catalog = new PluginCatalog(BuiltInPlugins.Catalog.Types.Values.Concat([new TestPlugin()]));
@@ -90,7 +90,10 @@ public sealed class ConfigurationAndExtensionTests
         var session = runtime.Sessions.Start(new("Memory only", [new("audio", "wav", Environment.GetEnvironmentVariable("SONATRY_TEST_WAV")!)], config.Profiles["local"]));
         await runtime.Sessions.WaitForCompletionAsync(session.Id).WaitAsync(TimeSpan.FromMinutes(2));
         Assert.Equal(SessionState.Completed, session.Snapshot.State);
-        Assert.Single(runtime.Sessions.GetTranscript(session.Id).Segments);
+        var transcript = runtime.Sessions.GetTranscript(session.Id);
+        Assert.Equal(session.Id, transcript.Session.Id);
+        Assert.Equal(session.Transcript, transcript.Segments);
+        Assert.Contains(transcript.Segments, segment => segment.Text.Contains("country", StringComparison.OrdinalIgnoreCase));
         Assert.Equal("archive_unavailable", Assert.Throws<SonatryException>(() => runtime.Archive).Code);
         Assert.Equal("artifact_store_unavailable", Assert.Throws<SonatryException>(() => runtime.Artifacts).Code);
     }

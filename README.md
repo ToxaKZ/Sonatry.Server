@@ -2,9 +2,13 @@
 
 [Sonatry](https://github.com/ToxaKZ/Sonatry#readme) / [Build and run](#build-and-run) · [Connect MCP](MCP.md) · [MIT](LICENSE)
 
-Sonatry's standalone server and .NET 10 clients. Version
-`0.2.0-alpha.1` uses the independent Rust Core and Data libraries through
-`Sonatry.Net` and `Sonatry.Data.Net`. The tested native target is macOS ARM64.
+The server runs [Sonatry.Core](https://github.com/ToxaKZ/Sonatry.Core) for speech
+and [Sonatry.Data](https://github.com/ToxaKZ/Sonatry.Data) for storage. It uses
+the [.NET host](https://github.com/ToxaKZ/Sonatry.Net#optional-application-host)
+and [plugin catalog](https://github.com/ToxaKZ/Sonatry.Plugins) shared with NoteTaker.
+Clients connect to one running host and share its archive.
+
+Version `0.2.0-alpha.1` uses .NET 10. The tested native target is macOS ARM64.
 
 ## Build and run
 
